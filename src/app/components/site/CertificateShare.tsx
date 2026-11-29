@@ -8,12 +8,11 @@ import { cn } from "../ui/utils";
 import { ARKMark } from "./Logo";
 
 /**
- * Sharing a public certificate (13+ learners' own). Who sees what is decided on the server from the
- * profile's age band:
- *   "16plus"  "Add it to your LinkedIn": a LinkedIn-blue panel with a big LinkedIn button and a
- *             preview of how the credential will look on their profile, then the credential rows.
- *   "13to15"  "Show this certificate off!": the credential rows, then a plain LinkedIn link with
- *             LinkedIn's age note (LinkedIn accounts are 16+).
+ * Sharing a public certificate (13+ learners' own, and creator credentials). Everyone gets the same
+ * card: "Add it to your LinkedIn", a LinkedIn-blue panel with a big LinkedIn button and a preview of
+ * how the credential will look on their profile, then the credential rows. Whether to add it is up
+ * to the learner; the audience (from the profile's age band, on the server) only adds one line for
+ * 13 to 15 saying LinkedIn's own minimum age is 16, so they can decide with that in mind.
  * Children's profiles never get this card: their certificates aren't public.
  *
  * The LinkedIn link is a plain <a>, so it works before the island hydrates. Copy buttons wait for
@@ -31,46 +30,34 @@ export function CertificateShare({ audience, cert, headingLevel = 2, className }
 
   return (
     <section aria-labelledby={headingId} className={cn("overflow-hidden border-2 border-ink bg-surface", className)} data-certificate-share={audience}>
-      {audience === "16plus" ? (
-        <div className="grid gap-6 border-b-2 border-ink bg-[#EEF3F8] p-5 sm:p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] md:items-center">
-          <div className="min-w-0">
-            <H id={headingId} className="font-display text-display-sm font-bold text-ink">Add it to your LinkedIn</H>
-            <p className="mt-2 max-w-reading text-ui text-ink-soft">Colleges, internships, and employers look for AI skills. LinkedIn fills in the details for you. It takes about ten seconds.</p>
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={onLinkedIn}
-              className={cn(buttonVariants({ size: "lg" }), "mt-5 w-full border-[#0A66C2] bg-[#0A66C2] text-white shadow-2 hover-state:border-[#004182] hover-state:bg-[#004182] sm:w-auto")}
-              data-linkedin
-            >
-              <Linkedin aria-hidden="true" className="size-5" /> {linkedInLabel} <ExternalLink aria-hidden="true" />
-            </a>
-          </div>
-          <LinkedInPreview cert={cert} />
+      <div className="grid gap-6 border-b-2 border-ink bg-[#EEF3F8] p-5 sm:p-6 md:grid-cols-[minmax(0,1fr)_minmax(0,17rem)] md:items-center">
+        <div className="min-w-0">
+          <H id={headingId} className="font-display text-display-sm font-bold text-ink">Add it to your LinkedIn</H>
+          <p className="mt-2 max-w-reading text-ui text-ink-soft">Colleges, internships, and employers look for AI skills. LinkedIn fills in the details for you. It takes about ten seconds.</p>
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onLinkedIn}
+            className={cn(buttonVariants({ size: "lg" }), "mt-5 w-full border-[#0A66C2] bg-[#0A66C2] text-white shadow-2 hover-state:border-[#004182] hover-state:bg-[#004182] sm:w-auto")}
+            data-linkedin
+          >
+            <Linkedin aria-hidden="true" className="size-5" /> {linkedInLabel} <ExternalLink aria-hidden="true" />
+          </a>
         </div>
-      ) : (
-        <div className="px-5 pt-5 sm:px-6 sm:pt-6">
-          <H id={headingId} className="font-display text-title font-bold text-ink">Show this certificate off!</H>
-          <p className="mt-2 max-w-reading text-ui text-ink-soft">Put it on a college application, a résumé, or a school portfolio. Anyone can check it's real with your code.</p>
-        </div>
-      )}
-
+        <LinkedInPreview cert={cert} />
+      </div>
       <div className="px-5 pb-5 sm:px-6 sm:pb-6">
-      <dl className={cn("grid gap-4", audience === "16plus" ? "pt-5" : "mt-5 border-t border-line pt-5")}>
+      <dl className="grid gap-4 pt-5">
         <CopyRow label="Credential ID" value={cert.certId} mono method="copy_code" onCopied={setAnnounce} />
         <CopyRow label="Credential URL" value={cert.verifyUrl} method="copy_link" onCopied={setAnnounce} />
       </dl>
       <p className="sr-only" aria-live="polite">{announce}</p>
 
-      {audience === "16plus" ? (
-        <p className="mt-4 text-small text-ink-soft">On LinkedIn, leave the expiration date empty. ARK certificates don't expire.</p>
-      ) : (
-        <p className="mt-5 text-small text-ink-soft">
-          <a href={href} target="_blank" rel="noopener noreferrer" onClick={onLinkedIn} className="font-bold text-brand underline underline-offset-4" data-linkedin>{linkedInLabel}</a>
-          <span className="ml-2">LinkedIn accounts are for ages 16 and up.</span>
-        </p>
-      )}
+      <p className="mt-4 text-small text-ink-soft">
+        On LinkedIn, leave the expiration date empty. ARK certificates don't expire.
+        {audience === "13to15" && <> LinkedIn's own rules say members need to be 16 or older.</>}
+      </p>
       </div>
     </section>
   );

@@ -479,7 +479,7 @@ const sections = [["type", "Type"], ["color", "Color"], ["buttons", "Buttons"], 
     <!-- Certificate sharing -->
     <section id="certificate-share" aria-labelledby="certificate-share-h">
       <h2 id="certificate-share-h" class="text-display-md text-ink">Certificate sharing</h2>
-      <p class="text-ui text-ink-soft mt-2">Shown on a public certificate (13+ learners' own) on /certificates/[id] and the completion page. 16 and over sees the LinkedIn version; 13 to 15 sees the other one. Children's profiles get neither. Sample data.</p>
+      <p class="text-ui text-ink-soft mt-2">Shown on a public certificate (13+ learners' own) on /certificates/[id] and the completion page. Everyone gets the LinkedIn version; 13 to 15 also sees one line with LinkedIn's own age rule. Children's profiles get no card. Sample data.</p>
       <div class="mt-8 grid gap-6 lg:grid-cols-2">
         <div><p class="mb-2 text-small font-bold text-ink-soft">16 and over</p><CertificateShare client:visible audience="16plus" cert={SAMPLE_CERT} headingLevel={3} /></div>
         <div><p class="mb-2 text-small font-bold text-ink-soft">13 to 15</p><CertificateShare client:visible audience="13to15" cert={SAMPLE_CERT} headingLevel={3} /></div>
