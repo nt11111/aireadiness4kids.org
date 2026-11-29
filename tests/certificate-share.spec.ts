@@ -57,7 +57,7 @@ test.describe("certificate share card", () => {
     await expect(button).toHaveAttribute("rel", "noopener noreferrer");
     expectLinkedInHref(await button.getAttribute("href"), a.certId);
     await expect(card.getByText("On LinkedIn, leave the expiration date empty. ARK certificates don't expire.")).toBeVisible();
-    await expect(card.getByText(a.certId)).toBeVisible();
+    await expect(card.getByText(a.certId, { exact: true })).toBeVisible();
     await expect(card.getByText(`https://aireadiness4kids.org/verify/${a.certId}`)).toBeVisible();
 
     // Keyboard: Tab reaches the copy buttons; Enter copies and says so to screen readers.
@@ -84,7 +84,7 @@ test.describe("certificate share card", () => {
     await expect(card).toHaveAttribute("data-certificate-share", "13to15");
     await expect(card.getByRole("heading", { name: "Show this certificate off!" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Add it to your LinkedIn" })).toHaveCount(0);
-    await expect(card.getByText(a.certId)).toBeVisible();
+    await expect(card.getByText(a.certId, { exact: true })).toBeVisible();
     await expect(card.getByRole("button", { name: "Copy Credential ID" })).toBeVisible();
     await expect(card.getByRole("button", { name: "Copy Credential URL" })).toBeVisible();
     const link = card.getByRole("link", { name: "Add to LinkedIn (opens in a new tab)" });
@@ -194,7 +194,7 @@ test.describe("age bands and Update my age", () => {
   test("parents don't see Update my age", async ({ page, context }) => {
     await signInBrowser(context, await account("parent"));
     await page.goto("/account");
-    await expect(page.getByRole("heading", { name: "Profile" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Profile", exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Update my age" })).toHaveCount(0);
   });
 });

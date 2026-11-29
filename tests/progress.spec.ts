@@ -206,7 +206,8 @@ test("a guest does the open steps and the pre-check, signs up, and both carry ov
   // Made in this browser, so nobody is asked: the progress was theirs.
   await expect(page.getByRole("dialog", { name: "Progress found on this device" })).toHaveCount(0);
   expect((await adminDb.doc(`users/${uid}`).get()).get("firstSrc")).toBe(src);
-  expect(await bySrc(src)).toMatchObject({ accounts_13to15: 1, learners: 1, moduleStarts: 1, preCount: 1 });
+  // Born 16 years ago in February: the 16to17 band.
+  expect(await bySrc(src)).toMatchObject({ accounts_16to17: 1, learners: 1, moduleStarts: 1, preCount: 1 });
 
   await expect(await stepsDone(page)).toHaveText("2 of 6 steps done.");
   await page.screenshot({ path: `screenshots/${PHASE}/progress/guest-merged-module.png`, fullPage: true });
