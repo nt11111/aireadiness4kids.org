@@ -2,8 +2,8 @@
  * Sharing certificates on LinkedIn and elsewhere, the split 13 to 17 age band, "Update my age", and
  * the /verify rate limit. Emulators only.
  *
- *   16 and over       "Add it to your LinkedIn" with the button, credential id and URL
- *   13 to 15          "Show this certificate off!", the same rows, a plain LinkedIn link + age note
+ *   13 and over       "Add it to your LinkedIn" with the button, credential id and URL
+ *   13 to 15          the same card, plus one line saying LinkedIn's own minimum age is 16
  *   old "13to17"      read as under 16 until the learner updates their age
  *   children          no card, no code: the certificate stays private
  */
@@ -58,6 +58,7 @@ test.describe("certificate share card", () => {
     await expect(button).toHaveAttribute("rel", "noopener noreferrer");
     expectLinkedInHref(await button.getAttribute("href"), a.certId);
     await expect(card.getByText("On LinkedIn, leave the expiration date empty. ARK certificates don't expire.")).toBeVisible();
+    await expect(card.getByText(/16 or older/)).toHaveCount(0);
     await expect(card.getByText(a.certId, { exact: true })).toBeVisible();
     await expect(card.getByText(`https://aireadiness4kids.org/verify/${a.certId}`)).toBeVisible();
 
@@ -77,23 +78,21 @@ test.describe("certificate share card", () => {
     await noSeriousAxe(page);
   });
 
-  test("13 to 15: show it off elsewhere, with LinkedIn as a plain link and its age note", async ({ page, context }) => {
+  test("13 to 15: the same LinkedIn button, plus LinkedIn's age rule so they can decide", async ({ page, context }) => {
     const a = await learnerWithCert("13to15");
     await signInBrowser(context, a);
     await page.goto(`/certificates/${a.certId}`, { waitUntil: "networkidle" });
     const card = page.locator("[data-certificate-share]");
     await expect(card).toHaveAttribute("data-certificate-share", "13to15");
-    await expect(card.getByRole("heading", { name: "Show this certificate off!" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Add it to your LinkedIn" })).toHaveCount(0);
+    await expect(card.getByRole("heading", { name: "Add it to your LinkedIn" })).toBeVisible();
     await expect(card.getByText(a.certId, { exact: true })).toBeVisible();
     await expect(card.getByRole("button", { name: "Copy Credential ID" })).toBeVisible();
     await expect(card.getByRole("button", { name: "Copy Credential URL" })).toBeVisible();
-    const link = card.getByRole("link", { name: "Add to LinkedIn (opens in a new tab)" });
-    // A text link, not a button.
-    await expect(link).not.toHaveAttribute("data-slot", "button");
-    expect(await link.evaluate((el) => el.className)).not.toContain("min-h-12");
-    expectLinkedInHref(await link.getAttribute("href"), a.certId);
-    await expect(card.getByText("LinkedIn accounts are for ages 16 and up.")).toBeVisible();
+    const button = card.getByRole("link", { name: "Add to LinkedIn (opens in a new tab)" });
+    // The same big LinkedIn-blue button as 16 and over, not a text link.
+    expect(await button.evaluate((el) => el.className)).toContain("bg-[#0A66C2]");
+    expectLinkedInHref(await button.getAttribute("href"), a.certId);
+    await expect(card.getByText("LinkedIn's own rules say members need to be 16 or older.")).toBeVisible();
     await noSeriousAxe(page);
   });
 
