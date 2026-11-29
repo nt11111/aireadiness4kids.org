@@ -11,6 +11,7 @@ import { certificateDate, ownCertificate } from "../../lib/certificates";
 import { getProfile } from "../../lib/accounts";
 import { is16Plus } from "../../lib/account-rules";
 import { PUBLIC_LINKEDIN_ORG_ID } from "astro:env/client";
+import { ARK_LINKEDIN_ORG_ID } from "../../lib/linkedin";
 import { getCourses, moduleHref } from "../../lib/courses";
 import { ExternalLink } from "lucide-react";
 export const prerender = false;
@@ -28,7 +29,7 @@ const verifyUrl = cert.public ? new URL(`/verify/${cert.id}`, Astro.site) : null
 const profile = verifyUrl ? await getProfile(user.uid) : null;
 const share = verifyUrl && profile ? {
   audience: is16Plus(profile.ageBand) ? "16plus" as const : "13to15" as const,
-  cert: { moduleTitle: mod.data.title, courseTitle: course.track.data.title, issuedAt: cert.issuedAt, certId: cert.id, verifyUrl: verifyUrl.href, orgId: PUBLIC_LINKEDIN_ORG_ID ?? null },
+  cert: { moduleTitle: mod.data.title, courseTitle: course.track.data.title, issuedAt: cert.issuedAt, certId: cert.id, verifyUrl: verifyUrl.href, orgId: PUBLIC_LINKEDIN_ORG_ID || ARK_LINKEDIN_ORG_ID },
 } : null;
 ---
 

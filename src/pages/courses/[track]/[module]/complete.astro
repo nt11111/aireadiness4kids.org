@@ -14,6 +14,7 @@ import { getProfile } from "../../../../lib/accounts";
 import { is16Plus } from "../../../../lib/account-rules";
 import { ownCertificate } from "../../../../lib/certificates";
 import { PUBLIC_LINKEDIN_ORG_ID } from "astro:env/client";
+import { ARK_LINKEDIN_ORG_ID } from "../../../../lib/linkedin";
 import { activeLearner, learnerProgress } from "../../../../lib/learning";
 import { getCourses, getModuleSteps, moduleHref, moduleSlug, trackHref } from "../../../../lib/courses";
 import { ArrowRight, Check } from "lucide-react";
@@ -53,7 +54,7 @@ const share = child ? null : {
   moduleTitle: title,
   courseTitle: course.track.data.title,
   siteOrigin: new URL("/", Astro.site ?? Astro.url).origin,
-  orgId: PUBLIC_LINKEDIN_ORG_ID ?? null,
+  orgId: PUBLIC_LINKEDIN_ORG_ID || ARK_LINKEDIN_ORG_ID,
 };
 
 // Next up: the next module in this course, or the first module of the next course.

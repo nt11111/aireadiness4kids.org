@@ -3,8 +3,8 @@
  * certification filled in. Pure (no imports, no env), so the server, islands, and tests share it.
  *
  *   name       "<module title> (<course title>, ARK)"
- *   organization  organizationId (ARK's company page, so LinkedIn shows the logo) when set,
- *                 else organizationName
+ *   organization  organizationId (ARK's company page, so LinkedIn shows the logo) when the
+ *                 caller passes one (normally ARK_LINKEDIN_ORG_ID), else organizationName
  *   issueYear / issueMonth   from the certificate's issue date, in UTC like the printed date
  *   certUrl    the absolute /verify/<id> link
  *   certId     the certificate id (LinkedIn's "Credential ID")
@@ -13,6 +13,9 @@
  * script or pixel loads, so the CSP needs no change.
  */
 export const LINKEDIN_ORG_NAME = "ARK (AI Readiness Kollective)";
+/** ARK's LinkedIn company page. PUBLIC_LINKEDIN_ORG_ID overrides the id (for a test page, say). */
+export const ARK_LINKEDIN_ORG_ID = "144187544";
+export const ARK_LINKEDIN_URL = "https://www.linkedin.com/company/ai-readiness-kollective";
 
 export type LinkedInCert = {
   moduleTitle: string;

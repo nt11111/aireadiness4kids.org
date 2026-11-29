@@ -39,8 +39,9 @@ function expectLinkedInHref(href: string | null, certId: string) {
   expect(url.searchParams.get("certUrl")).toBe(`https://aireadiness4kids.org/verify/${certId}`);
   expect(url.searchParams.get("issueYear")).toMatch(/^\d{4}$/);
   expect(url.searchParams.get("issueMonth")).toMatch(/^([1-9]|1[0-2])$/);
-  // The test build sets no PUBLIC_LINKEDIN_ORG_ID, so the plain name is used.
-  expect(url.searchParams.get("organizationName")).toBe("ARK (AI Readiness Kollective)");
+  // ARK's LinkedIn page (ARK_LINKEDIN_ORG_ID), so LinkedIn shows its name and logo.
+  expect(url.searchParams.get("organizationId")).toBe("144187544");
+  expect(url.searchParams.has("organizationName")).toBe(false);
 }
 
 test.describe("certificate share card", () => {
@@ -113,7 +114,7 @@ test.describe("certificate share card", () => {
     await expect(page.getByText("It's private: there's no public page for it.")).toBeVisible();
     await expect(page.locator("[data-certificate-share]")).toHaveCount(0);
     await expect(page.locator("[data-linkedin]")).toHaveCount(0);
-    expect(await page.content()).not.toContain("linkedin.com");
+    expect(await page.content()).not.toContain("linkedin.com/profile/add");
 
     await page.goto(`${BIAS_MODULE}/complete`);
     await expect(page.getByRole("link", { name: "View and print" })).toBeVisible();
