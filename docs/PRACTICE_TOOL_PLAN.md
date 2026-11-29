@@ -16,7 +16,7 @@ The six AI Fluent "Try it" activities say "Use an AI tool your school allows, or
 
 ## Who can use it
 
-Signed-in learner accounts of 13 or older (age band `13to17` or `18plus`). It is closed to the nicknamed under-13 profiles under a parent account, and to anyone signed out. The Try it steps are step 4, so a student is already signed in to reach them.
+Signed-in learner accounts of 13 or older (age band `13to15`, `16to17`, or `18plus`, or the pre-split `13to17`). It is closed to the nicknamed under-13 profiles under a parent account, and to anyone signed out. The Try it steps are step 4, so a student is already signed in to reach them.
 
 ## Privacy
 

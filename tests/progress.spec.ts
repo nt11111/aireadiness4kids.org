@@ -38,7 +38,7 @@ test.describe("progress API", () => {
     const src = newSrc();
     const a = await learnerAccount(src);
     expect((await adminDb.doc(`users/${a.uid}`).get()).get("firstSrc")).toBe(src);
-    expect(await bySrc(src)).toMatchObject({ src, accounts_13to17: 1, learners: 1 });
+    expect(await bySrc(src)).toMatchObject({ src, accounts_13to15: 1, learners: 1 });
 
     const first = await call("/api/progress/step", { cookie: a.cookie, body: { learnerId: a.learnerId, moduleId: MOD, step: BIAS_STEPS[0] } });
     expect(first.json).toMatchObject({ ok: true, started: true, completed: false });
@@ -206,7 +206,7 @@ test("a guest does the open steps and the pre-check, signs up, and both carry ov
   // Made in this browser, so nobody is asked: the progress was theirs.
   await expect(page.getByRole("dialog", { name: "Progress found on this device" })).toHaveCount(0);
   expect((await adminDb.doc(`users/${uid}`).get()).get("firstSrc")).toBe(src);
-  expect(await bySrc(src)).toMatchObject({ accounts_13to17: 1, learners: 1, moduleStarts: 1, preCount: 1 });
+  expect(await bySrc(src)).toMatchObject({ accounts_13to15: 1, learners: 1, moduleStarts: 1, preCount: 1 });
 
   await expect(await stepsDone(page)).toHaveText("2 of 6 steps done.");
   await page.screenshot({ path: `screenshots/${PHASE}/progress/guest-merged-module.png`, fullPage: true });

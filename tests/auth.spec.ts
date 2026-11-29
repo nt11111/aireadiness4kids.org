@@ -51,7 +51,7 @@ test("13+ sign-up with email: age screen, confirm email, sign in, and land on th
   // Stored: the age band only, never a birth date.
   const uid = (await adminAuth.getUserByEmail(email)).uid;
   const profile = (await adminDb.doc(`users/${uid}`).get()).data() ?? {};
-  expect(profile.ageBand).toBe("13to17");
+  expect(profile.ageBand).toBe("13to15");
   expect(profile.accountType).toBe("learner");
   expect(Object.keys(profile).sort()).toEqual(["accountType", "ageBand", "createdAt", "displayName", "firstSrc"]);
   expect(JSON.stringify(profile)).not.toMatch(/birth|month|year/i);

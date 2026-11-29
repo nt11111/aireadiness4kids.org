@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "rea
 import type { User } from "firebase/auth";
 import { firebaseConfigured } from "../../../lib/firebase-client";
 import { safeNext } from "../../../lib/safe-next";
-import { ageBandFrom, GRADE_BANDS, MIN_PASSWORD, NAME_HINT, NAME_PATTERN, type AgeBand } from "../../../lib/account-rules";
+import { ageBandFrom, GRADE_BANDS, MIN_PASSWORD, MONTHS, NAME_HINT, NAME_PATTERN, type AgeBand } from "../../../lib/account-rules";
 import { authErrorMessage, resumeRedirect, sendVerification, signInWithGoogle, signUpWithEmail, startSession } from "../../auth/firebase-auth";
 import { apiErrorMessage } from "../../auth/api";
 import { claimGuest, firstSrc } from "../../lesson/guest";
@@ -16,13 +16,12 @@ type Step = "age" | "learner" | "under13" | "parent" | "verify";
 type Signup = { accountType: "learner"; ageBand: AgeBand; displayName: string; gradeBand?: string } | { accountType: "parent"; displayName: string; parentConsent: true };
 
 const AGE_KEY = "ark.signup.age.v1";
-const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const PARENT_NEXT = "/account?setup=learners";
 
 function storedBand(): Band | null {
   try {
     const v = sessionStorage.getItem(AGE_KEY);
-    return v === "under13" || v === "13to17" || v === "18plus" ? v : null;
+    return v === "under13" || v === "13to15" || v === "16to17" || v === "18plus" ? v : null;
   } catch {
     return null;
   }

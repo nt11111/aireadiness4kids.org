@@ -3,6 +3,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { ProfileForm } from "../app/components/account/ProfileForm";
 import { LearnersManager } from "../app/components/account/LearnersManager";
+import { AgeUpdate } from "../app/components/account/AgeUpdate";
 import { DeleteAccount, PasswordLink, SignOutButton } from "../app/components/account/AccountActions";
 import { getProfile, listLearners } from "../lib/accounts";
 export const prerender = false;
@@ -33,6 +34,14 @@ const section = "rounded-xl border border-line bg-surface p-5 shadow-1 sm:p-8";
         <h2 id="profile-h" class="text-display-sm text-ink">Profile</h2>
         <div class="mt-5"><ProfileForm client:idle displayName={profile.displayName} gradeBand={self?.gradeBand ?? null} accountType={profile.accountType} /></div>
       </section>
+
+      {profile.accountType === "learner" && (
+        <section id="age" aria-labelledby="age-h" class={section}>
+          <h2 id="age-h" class="text-display-sm text-ink">Update my age</h2>
+          <p class="mt-1 text-ui text-ink-soft">Had a birthday? Your account doesn't update by itself, so let us know. Your birth month and year aren't saved.</p>
+          <div class="mt-5"><AgeUpdate client:idle /></div>
+        </section>
+      )}
 
       {profile.accountType === "parent" && (
         <section id="learners" aria-labelledby="learners-h" class={section}>
