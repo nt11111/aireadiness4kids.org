@@ -40,7 +40,7 @@ async function seedProgress(acct: Account, kind: "learner" | "parent", amount: t
 export async function prepare(page: Page, route: Route): Promise<string> {
   if (!route.auth) return route.path;
   const kind = route.auth === "parent" ? "parent" : "learner";
-  const acct = kind === "parent" ? await account("parent") : await account("learner", route.auth === "learner" ? {} : { role: route.auth as "admin" | "facilitator" });
+  const acct = kind === "parent" ? await account("parent") : await account("learner", route.auth === "learner" ? { ageBand: route.ageBand } : { role: route.auth as "admin" | "facilitator" });
   let path = route.path;
   if (route.progress) {
     const learnerId = await seedProgress(acct, kind, route.progress);

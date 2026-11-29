@@ -11,6 +11,9 @@ import { ProgressRing } from "../../../../app/components/ui/progress-ring";
 import { trackStyle, type TrackId } from "../../../../app/lib/tracks";
 import { cn } from "../../../../app/components/ui/utils";
 import { getProfile } from "../../../../lib/accounts";
+import { is16Plus } from "../../../../lib/account-rules";
+import { ownCertificate } from "../../../../lib/certificates";
+import { PUBLIC_LINKEDIN_ORG_ID } from "astro:env/client";
 import { activeLearner, learnerProgress } from "../../../../lib/learning";
 import { getCourses, getModuleSteps, moduleHref, moduleSlug, trackHref } from "../../../../lib/courses";
 import { ArrowRight, Check } from "lucide-react";
@@ -43,6 +46,15 @@ const who = child ? learner.nickname : "You";
 const { title, objectives, topics, post_check, pre_check } = mod.data;
 const learned = objectives.length ? objectives : topics;
 const checkQuestions = post_check.length ? post_check : pre_check;
+const issuedCert = p?.certificateId ? await ownCertificate(user.uid, p.certificateId) : null;
+// The share card is for 13+ learners' own (public) certificates; its wording follows the age band.
+const share = child ? null : {
+  audience: is16Plus(profile.ageBand) ? "16plus" as const : "13to15" as const,
+  moduleTitle: title,
+  courseTitle: course.track.data.title,
+  siteOrigin: new URL("/", Astro.site ?? Astro.url).origin,
+  orgId: PUBLIC_LINKEDIN_ORG_ID ?? null,
+};
 
 // Next up: the next module in this course, or the first module of the next course.
 const nextCourse = courses[courseIndex + 1];
@@ -97,7 +109,7 @@ const nextModCourse = course.modules[modIndex + 1] ? course : nextCourse;
 
         <div class="min-w-0 space-y-8">
           <!-- Islands are display: contents, so each sits in a div for the column's spacing to apply. -->
-          <div><CertificatePanel client:load learnerId={learner.id} moduleId={mod.id} certificate={p?.certificateId ? { id: p.certificateId, public: !child } : null} child={child} nickname={learner.nickname} /></div>
+          <div><CertificatePanel client:load learnerId={learner.id} moduleId={mod.id} certificate={issuedCert ? { id: issuedCert.id, public: issuedCert.public, issuedAt: issuedCert.issuedAt } : null} child={child} nickname={learner.nickname} share={share} /></div>
 
           {nextMod && nextModCourse && (
             <section aria-labelledby="next-h" class="overflow-hidden rounded-xl border border-line bg-surface shadow-1">

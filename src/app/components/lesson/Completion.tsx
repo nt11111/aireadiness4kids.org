@@ -6,6 +6,7 @@ import { post } from "../../lib/post";
 import { Check } from "./Check";
 import { Button, buttonVariants } from "../ui/button";
 import { cn } from "../ui/utils";
+import { CertificateShare, type ShareAudience } from "../site/CertificateShare";
 
 type Score = { score: number; outOf: number };
 
@@ -90,14 +91,19 @@ export function PostCheck({ moduleId, learnerId, questions, pre, after: initial 
 type CertificateProps = {
   learnerId: string;
   moduleId: string;
-  certificate: { id: string; public: boolean } | null;
+  certificate: { id: string; public: boolean; issuedAt: string } | null;
   /** A parent's child profile: printable only, no public verify page. */
   child: boolean;
   nickname: string;
+  /** 13+ learners' own certificates: who the share card is for (from the age band, on the server) and what it names. Null for children's profiles. */
+  share?: { audience: ShareAudience; moduleTitle: string; courseTitle: string; siteOrigin: string; orgId: string | null } | null;
 };
 
-/** "Get my certificate", then links to print it (and for 13+ learners, the public verify page). */
-export function CertificatePanel({ learnerId, moduleId, certificate: initial, child, nickname }: CertificateProps) {
+/**
+ * "Get my certificate", then links to print it (and for 13+ learners, the public verify page and
+ * the share card with the LinkedIn link and the credential id).
+ */
+export function CertificatePanel({ learnerId, moduleId, certificate: initial, child, nickname, share }: CertificateProps) {
   const [cert, setCert] = useState(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
@@ -109,14 +115,15 @@ export function CertificatePanel({ learnerId, moduleId, certificate: initial, ch
     if (busy) return;
     setBusy(true);
     setError(false);
-    const { data } = await post<{ id: string; public: boolean; issued: boolean }>("/api/certificates/issue", { learnerId, moduleId });
+    const { data } = await post<{ id: string; public: boolean; issued: boolean; issuedAt: string }>("/api/certificates/issue", { learnerId, moduleId });
     setBusy(false);
     if (!data) { setError(true); return; }
     if (data.issued) track({ name: "certificate_issued", props: { scope: "module" } });
-    setCert({ id: data.id, public: data.public });
+    setCert({ id: data.id, public: data.public, issuedAt: data.issuedAt });
   }
 
   return (
+    <div className="grid gap-6">
     <div className="flex flex-col gap-5 border-2 border-ink border-l-[10px] border-l-accent bg-surface p-5 sm:flex-row sm:items-start sm:p-6">
       <Award aria-hidden="true" className="size-10 shrink-0 text-accent-strong" />
       <div className="min-w-0 flex-1">
@@ -144,6 +151,13 @@ export function CertificatePanel({ learnerId, moduleId, certificate: initial, ch
         )}
         {error && <p role="alert" className="mt-3 text-ui text-ink">Something went wrong making the certificate. Please try again in a moment.</p>}
       </div>
+    </div>
+    {cert?.public && share && (
+      <CertificateShare
+        audience={share.audience}
+        cert={{ moduleTitle: share.moduleTitle, courseTitle: share.courseTitle, issuedAt: cert.issuedAt, certId: cert.id, verifyUrl: `${share.siteOrigin}/verify/${cert.id}`, orgId: share.orgId }}
+      />
+    )}
     </div>
   );
 }

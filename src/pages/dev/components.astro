@@ -29,10 +29,13 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Progress } from "../../app/components/ui/progress";
 import { ProgressRing } from "../../app/components/ui/progress-ring";
 import { Logo } from "../../app/components/site/Logo";
+import { CertificateShare } from "../../app/components/site/CertificateShare";
 import { ArrowRight, BookOpen, PlayCircle, Split, CircleCheck, PenLine, ListChecks, Hammer, Clock } from "lucide-react";
 export const prerender = true;
 
 const courses = await getCourses();
+// Sample certificate for the share cards: a made-up id, so the links go nowhere real.
+const SAMPLE_CERT = { moduleTitle: "Bias in AI", courseTitle: "AI Literate", issuedAt: "2026-11-02T15:00:00.000Z", certId: "SampleCertId0000000000", verifyUrl: "https://aireadiness4kids.org/verify/SampleCertId0000000000" };
 const TRACKS = courses.map(({ track, modules }) => ({ id: track.id, label: track.data.title, short: track.data.grades, grades: `Grades ${track.data.grades}`, focus: track.data.tagline, modules: modules.length }));
 // Sample reviewer names for layout only. Real names come from each module's frontmatter.
 const SAMPLE = [
@@ -469,6 +472,16 @@ const sections = [["type", "Type"], ["color", "Color"], ["buttons", "Buttons"], 
       <div class="mt-10 max-w-reading space-y-4">
         <div><div class="mb-2 text-small font-bold text-ink">Step 3 of 6</div><Progress value={50} aria-label="Sample module progress" /></div>
         <div><div class="mb-2 text-small font-bold text-ink">Complete</div><Progress value={100} aria-label="Sample completed module" /></div>
+      </div>
+    </section>
+
+    <!-- Certificate sharing -->
+    <section id="certificate-share" aria-labelledby="certificate-share-h">
+      <h2 id="certificate-share-h" class="text-display-md text-ink">Certificate sharing</h2>
+      <p class="text-ui text-ink-soft mt-2">Shown on a public certificate (13+ learners' own) on /certificates/[id] and the completion page. 16 and over sees the LinkedIn version; 13 to 15 sees the other one. Children's profiles get neither. Sample data.</p>
+      <div class="mt-8 grid gap-6 lg:grid-cols-2">
+        <div><p class="mb-2 text-small font-bold text-ink-soft">16 and over</p><CertificateShare client:visible audience="16plus" cert={SAMPLE_CERT} headingLevel={3} /></div>
+        <div><p class="mb-2 text-small font-bold text-ink-soft">13 to 15</p><CertificateShare client:visible audience="13to15" cert={SAMPLE_CERT} headingLevel={3} /></div>
       </div>
     </section>
 

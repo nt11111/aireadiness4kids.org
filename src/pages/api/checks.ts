@@ -6,9 +6,8 @@
  * if that browser signs up (/api/progress/merge).
  */
 import { z } from "astro/zod";
-import type { APIContext } from "astro";
 import { methodNotAllowed, postRoute } from "../../lib/api";
-import { usingEmulators } from "../../lib/firebase-admin";
+import { clientIp } from "../../lib/client-ip";
 import { Grade, Src } from "../../lib/accounts";
 import { activeLearner } from "../../lib/learning";
 import { submitCheck } from "../../lib/checks";
@@ -29,16 +28,6 @@ const Body = z.object({
 // and a post check; one browser gets a dozen tries.
 const PER_IP = { limit: 120, windowSeconds: 10 * 60 };
 const PER_BROWSER = { limit: 12, windowSeconds: 10 * 60 };
-
-function clientIp(context: APIContext) {
-  // Test runs only (the emulators): each test gets its own "IP", so parallel tests don't share a limit.
-  if (usingEmulators()) return context.request.headers.get("x-ark-test-ip") ?? "127.0.0.1";
-  try {
-    return context.clientAddress;
-  } catch {
-    return "unknown";
-  }
-}
 
 export const POST = postRoute({ schema: Body }, async (context, body) => {
   await rateLimit([
