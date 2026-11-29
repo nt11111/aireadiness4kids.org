@@ -21,12 +21,15 @@ import { db } from "./firebase-admin";
 import { moduleDocId } from "./catalog";
 
 export type Counter =
-  | "accounts_13to17"
+  | "accounts_13to15"
+  | "accounts_16to17"
+  | "accounts_13to17" // sign-ups before the December 2026 split; no longer written, kept so old totals stay
   | "accounts_18plus"
   | "learners"
   | "moduleStarts"
   | "moduleCompletions"
   | "certificates"
+  | "courseCertificates"
   | "preScoreSum"
   | "preCount"
   | "postScoreSum"

@@ -7,20 +7,22 @@ import { FieldValue, Timestamp, type DocumentData } from "firebase-admin/firesto
 import { z } from "astro/zod";
 import { adminAuth, db } from "./firebase-admin";
 import { HttpError, requireLearner } from "./authz";
-import { GRADE_BANDS, MAX_LEARNERS, NAME_PATTERN, PARENT_NOTICE_VERSION, type AccountType, type AgeBand } from "./account-rules";
+import { AGE_BANDS, canRaiseBand, GRADE_BANDS, MAX_LEARNERS, NAME_PATTERN, PARENT_NOTICE_VERSION, type AccountType, type AgeBand, type StoredAgeBand } from "./account-rules";
 import { bumpStats } from "./stats";
 
 export const Name = z.string().trim().regex(NAME_PATTERN);
 export const Grade = z.enum(GRADE_BANDS.map((g) => g.id) as [string, ...string[]]);
 export const Src = z.string().regex(/^[a-z0-9-]{1,40}$/);
+/** A band a learner can sign up with or move up to. The old "13to17" is read, never written. */
+export const AgeBandInput = z.enum(AGE_BANDS as [AgeBand, ...AgeBand[]]);
 
 export const Signup = z.discriminatedUnion("accountType", [
-  z.object({ accountType: z.literal("learner"), ageBand: z.enum(["13to17", "18plus"]), displayName: Name, gradeBand: Grade.optional() }),
+  z.object({ accountType: z.literal("learner"), ageBand: AgeBandInput, displayName: Name, gradeBand: Grade.optional() }),
   z.object({ accountType: z.literal("parent"), displayName: Name, parentConsent: z.literal(true) }),
 ]);
 export type SignupInput = z.infer<typeof Signup>;
 
-export type Profile = { accountType: AccountType; ageBand: AgeBand; displayName: string; firstSrc: string | null };
+export type Profile = { accountType: AccountType; ageBand: StoredAgeBand; displayName: string; firstSrc: string | null };
 
 const userRef = (uid: string) => db().doc(`users/${uid}`);
 
@@ -75,6 +77,25 @@ export async function updateProfile(uid: string, input: { displayName: string; g
     self.docs.forEach((d) => batch.update(d.ref, { nickname: input.displayName, ...(input.gradeBand !== undefined ? { gradeBand: input.gradeBand } : {}) }));
   }
   await batch.commit();
+}
+
+/**
+ * "Update my age" on /account (learner accounts only). Bands don't age by themselves, so a learner
+ * can move theirs up; never down (canRaiseBand). Only the band arrives: the browser works it out
+ * from the month and year, which aren't sent or stored. The sign-up counters aren't touched, since
+ * they count accounts by the band they signed up with.
+ */
+export async function raiseAgeBand(uid: string, band: AgeBand): Promise<{ changed: boolean; ageBand: StoredAgeBand }> {
+  const ref = userRef(uid);
+  return db().runTransaction(async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists) throw new HttpError(404, "no-profile");
+    if (snap.get("accountType") !== "learner") throw new HttpError(403, "learners-only");
+    const current = snap.get("ageBand") as StoredAgeBand;
+    if (!canRaiseBand(current, band)) return { changed: false, ageBand: current };
+    tx.update(ref, { ageBand: band });
+    return { changed: true, ageBand: band };
+  });
 }
 
 export async function addLearner(uid: string, input: { nickname: string; gradeBand: string }) {

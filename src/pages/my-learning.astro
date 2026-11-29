@@ -1,6 +1,7 @@
 ---
 // /my-learning (brief section 7): modules in progress with a "Continue" button, finished modules,
-// and for parent accounts, whose profile this is with a switcher. Rendered on the server from the
+// course certificates for every course whose modules are all done, creator credentials, and for
+// parent accounts, whose profile this is with a switcher. Rendered on the server from the
 // active learner's Firestore progress, so it works without JavaScript (only the switcher needs it).
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { LearnerSwitcher } from "../app/components/account/LearnerSwitcher";
@@ -9,7 +10,11 @@ import { buttonVariants } from "../app/components/ui/button";
 import { cn } from "../app/components/ui/utils";
 import { getProfile } from "../lib/accounts";
 import { activeLearner, learnerProgress } from "../lib/learning";
-import { learnerCertificates } from "../lib/certificates";
+import { creatorCredentials, finishedCourses, learnerCertificates } from "../lib/certificates";
+import { CertificatePanel } from "../app/components/lesson/Completion";
+import { is16Plus } from "../lib/account-rules";
+import { ARK_LINKEDIN_ORG_ID, courseCredentialName } from "../lib/linkedin";
+import { PUBLIC_LINKEDIN_ORG_ID } from "astro:env/client";
 import { getCourses, getModuleSteps, moduleHref } from "../lib/courses";
 import { ArrowRight, Award, CircleCheck } from "lucide-react";
 export const prerender = false;
@@ -24,11 +29,12 @@ const { learner, learners } = await activeLearner(user.uid, Astro.cookies);
 if (parent && learners.length === 0) return Astro.redirect(`/account/add-learner?next=${encodeURIComponent("/my-learning")}`, 302);
 const [progress, certificates]: [Awaited<ReturnType<typeof learnerProgress>>, Awaited<ReturnType<typeof learnerCertificates>>] = learner
   ? await Promise.all([learnerProgress(user.uid, learner.id), learnerCertificates(user.uid, learner.id)])
-  : [{}, new Map()];
+  : [{}, { modules: new Map(), courses: new Map() }];
 
 type Row = { id: string; title: string; href: string; track: "aware" | "literate" | "fluent"; trackTitle: string; done: number; total: number; next: { href: string; n: number; title: string } | null; at: string };
 const rows: Row[] = [];
-for (const course of await getCourses()) {
+const courses = await getCourses();
+for (const course of courses) {
   for (const mod of course.modules) {
     const p = progress[mod.id];
     const steps = getModuleSteps(course, mod);
@@ -54,6 +60,18 @@ const inProgress = rows.filter((r) => r.next).sort((a, b) => b.at.localeCompare(
 const finished = rows.filter((r) => !r.next).sort((a, b) => b.at.localeCompare(a.at));
 const day = (iso: string) => (iso ? new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : "");
 const who = parent ? learner?.nickname : null;
+// Courses with every module finished: their course certificate, or the panel to get it.
+const doneTracks = new Set(learner ? await finishedCourses(progress) : []);
+const doneCourses = courses.filter((c) => doneTracks.has(c.track.id));
+const shareFor = (linkedInName: string) => parent ? null : {
+  audience: is16Plus(profile.ageBand) ? "16plus" as const : "13to15" as const,
+  linkedInName,
+  siteOrigin: new URL("/", Astro.site ?? Astro.url).origin,
+  orgId: PUBLIC_LINKEDIN_ORG_ID || ARK_LINKEDIN_ORG_ID,
+};
+// Creator credentials belong to the account, not a learner profile.
+const creator = await creatorCredentials(user.uid);
+const trackTitle = (id: string) => courses.find((c) => c.track.id === id)?.track.data.title ?? id;
 ---
 
 <BaseLayout title="My learning | ARK · AI Readiness Kollective" noindex>
@@ -102,11 +120,43 @@ const who = parent ? learner?.nickname : null;
                   <h3 class="font-display text-title font-bold text-ink"><a href={r.href} class="rounded-sm underline decoration-line-strong decoration-1 underline-offset-4 hover:text-brand hover:decoration-brand">{r.title}</a></h3>
                   <p class="text-small text-ink-soft">{r.trackTitle}{r.at && ` · Finished ${day(r.at)}`}</p>
                 </div>
-                {certificates.has(r.id) ? (
-                  <a href={`/certificates/${certificates.get(r.id)!.id}`} class={buttonVariants({ variant: "outline", size: "sm", className: "min-h-11" })}><Award aria-hidden="true" />Reprint certificate<span class="sr-only"> for {r.title}</span></a>
+                {certificates.modules.has(r.id) ? (
+                  <a href={`/certificates/${certificates.modules.get(r.id)!.id}`} class={buttonVariants({ variant: "outline", size: "sm", className: "min-h-11" })}><Award aria-hidden="true" />Reprint certificate<span class="sr-only"> for {r.title}</span></a>
                 ) : (
                   <a href={`${r.href}/complete`} class={buttonVariants({ variant: "outline", size: "sm", className: "min-h-11" })}><Award aria-hidden="true" />Get certificate<span class="sr-only"> for {r.title}</span></a>
                 )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {doneCourses.length > 0 && learner && (
+        <section aria-labelledby="course-certs-h" class="mt-12" data-course-certificates>
+          <h2 id="course-certs-h" class="text-display-sm text-ink">Course certificates</h2>
+          <p class="mt-2 max-w-reading text-ui text-ink-soft">One certificate for a whole course, once every module in it is done.</p>
+          <div class="mt-5 grid gap-6 lg:grid-cols-2">
+            {doneCourses.map((c) => {
+              const cert = certificates.courses.get(c.track.id);
+              return (
+                <div><CertificatePanel client:visible learnerId={learner.id} target={{ kind: "course", trackId: c.track.id, title: c.track.data.title }} certificate={cert ? { id: cert.id, public: cert.public, issuedAt: cert.issuedAt } : null} child={parent} nickname={learner.nickname} share={shareFor(courseCredentialName(c.track.data.title))} /></div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {creator.length > 0 && (
+        <section aria-labelledby="creator-h" class="mt-12" data-creator-credentials>
+          <h2 id="creator-h" class="text-display-sm text-ink">Creator credentials</h2>
+          <ul class="mt-5 grid gap-3 lg:grid-cols-2">
+            {creator.map((c) => (
+              <li class="flex flex-wrap items-center gap-4 rounded-xl border border-line bg-surface p-5 shadow-1">
+                <Award aria-hidden="true" className="size-8 shrink-0 text-accent-strong" />
+                <div class="min-w-0 flex-1">
+                  <h3 class="font-display text-title font-bold text-ink">Course creator: {trackTitle(c.refId)}</h3>
+                  <p class="text-small text-ink-soft">Issued by ARK{c.issuedAt && ` · ${day(c.issuedAt)}`}</p>
+                </div>
+                <a href={`/certificates/${c.id}`} class={buttonVariants({ variant: "outline", size: "sm", className: "min-h-11" })}><Award aria-hidden="true" />View and share<span class="sr-only"> your {trackTitle(c.refId)} creator credential</span></a>
               </li>
             ))}
           </ul>

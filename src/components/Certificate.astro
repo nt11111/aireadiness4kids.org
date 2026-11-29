@@ -1,6 +1,7 @@
 ---
-// The certificate itself (brief section 7): the module, the date, the ARK wordmark, and the learner's
-// display name (a child's is the nickname their parent chose). 13+ certificates add a verify line.
+// The certificate itself (brief section 7): what it's for (a module, a whole course, or a course
+// creator credential; wording from src/lib/cert-view.ts), the date, the ARK wordmark, and the
+// display name (a child's is the nickname their parent chose). Public certificates add a verify line.
 // Sized with container units, so it keeps its landscape letter proportions on a phone and on paper.
 import { Logo } from "../app/components/site/Logo";
 import { cn } from "../app/components/ui/utils";
@@ -8,16 +9,19 @@ import { trackStyle } from "../app/lib/tracks";
 
 interface Props {
   name: string;
-  moduleTitle: string;
+  /** "Certificate of completion", "Course certificate", or "Course creator". */
+  heading: string;
+  /** "completed the module", "completed the course", or "designed and wrote the course". */
+  action: string;
+  title: string;
+  detail: string;
   trackId: string;
-  trackTitle: string;
-  grades: string;
   date: string;
   /** Printed as "Verify at aireadiness4kids.org/verify/…" (13+ learners only). */
   verifyUrl?: URL | null;
   class?: string;
 }
-const { name, moduleTitle, trackId, trackTitle, grades, date, verifyUrl, class: className } = Astro.props;
+const { name, heading, action, title, detail, trackId, date, verifyUrl, class: className } = Astro.props;
 const s = trackStyle(trackId);
 const verifyText = verifyUrl ? `${verifyUrl.host}${verifyUrl.pathname}` : null;
 ---
@@ -31,13 +35,13 @@ const verifyText = verifyUrl ? `${verifyUrl.host}${verifyUrl.pathname}` : null;
     <div class="relative flex h-full flex-col items-center justify-between px-[9cqw] py-[7cqw] text-center">
       <div class="text-[1.9cqw]"><Logo fluid /></div>
       <div class="flex flex-col items-center">
-        <p class="text-[1.5cqw] font-bold font-display text-brand">Certificate of completion</p>
+        <p class="text-[1.5cqw] font-bold font-display text-brand" data-cert-heading>{heading}</p>
         <p class="mt-[2.4cqw] text-[1.9cqw] text-ink-soft">This certifies that</p>
         <p class="mt-[0.8cqw] max-w-full break-words font-display text-[5.6cqw] font-bold leading-tight text-ink" data-cert-name>{name}</p>
         <div class="mt-[1.4cqw] h-[0.2cqw] w-[30cqw] bg-accent"></div>
-        <p class="mt-[1.8cqw] text-[1.9cqw] text-ink-soft">completed the module</p>
-        <p class="mt-[0.6cqw] font-display text-[3.4cqw] font-bold leading-tight text-ink" data-cert-module>{moduleTitle}</p>
-        <p class="mt-[1cqw] text-[1.6cqw] text-ink-soft">{trackTitle} · Grades {grades}</p>
+        <p class="mt-[1.8cqw] text-[1.9cqw] text-ink-soft" data-cert-action>{action}</p>
+        <p class="mt-[0.6cqw] font-display text-[3.4cqw] font-bold leading-tight text-ink" data-cert-module>{title}</p>
+        <p class="mt-[1cqw] text-[1.6cqw] text-ink-soft">{detail}</p>
       </div>
       <div class="flex w-full items-end justify-between gap-[3cqw] text-left text-[1.4cqw] text-ink-soft">
         <p><span class="block font-bold font-display text-ink">Date</span>{date}</p>

@@ -15,14 +15,17 @@ import { getCatalog, moduleDocId } from "./catalog";
 import type { Counter } from "./stats";
 
 export const COUNTERS: { key: Counter; label: string }[] = [
-  { key: "accounts_13to17", label: "Accounts, ages 13 to 17" },
+  { key: "accounts_13to15", label: "Accounts, ages 13 to 15" },
+  { key: "accounts_16to17", label: "Accounts, ages 16 to 17" },
+  { key: "accounts_13to17", label: "Accounts, ages 13 to 17 (signed up before the split)" },
   { key: "accounts_18plus", label: "Accounts, 18 and over (learners and parents)" },
   { key: "learners", label: "Learner profiles" },
   { key: "moduleStarts", label: "Module starts" },
   { key: "moduleCompletions", label: "Module completions" },
-  { key: "certificates", label: "Certificates" },
+  { key: "certificates", label: "Module certificates" },
+  { key: "courseCertificates", label: "Course certificates" },
 ];
-const ALL_COUNTERS: Counter[] = ["accounts_13to17", "accounts_18plus", "learners", "moduleStarts", "moduleCompletions", "certificates", "preScoreSum", "preCount", "postScoreSum", "postCount"];
+const ALL_COUNTERS: Counter[] = ["accounts_13to15", "accounts_16to17", "accounts_13to17", "accounts_18plus", "learners", "moduleStarts", "moduleCompletions", "certificates", "courseCertificates", "preScoreSum", "preCount", "postScoreSum", "postCount"];
 
 /** "_none" is the bucket for sign-ups and checks that came with no ?src= tag (stats.ts). */
 const DAY = /^\d{4}-\d{2}-\d{2}$/;

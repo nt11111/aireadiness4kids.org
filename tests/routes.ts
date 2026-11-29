@@ -45,9 +45,11 @@ export type Route = {
   lesson?: boolean;
   auth?: "learner" | "parent" | "facilitator" | "admin";
   /** "complete": every step of Bias in AI done. A path with "{cert}" gets a certificate issued for it. */
-  progress?: true | "complete";
+  progress?: true | "complete" | "course";
   /** Set up the account (and certificate), but look at the page signed out. */
   signedOut?: boolean;
+  /** A learner account's age band (default 13to15). "13to17" is an account from before the split. */
+  ageBand?: "13to15" | "16to17" | "18plus" | "13to17";
 };
 
 export const ROUTES: Route[] = [
@@ -91,9 +93,17 @@ export const ROUTES: Route[] = [
   { name: "check-bias-in-ai-post", path: "/check/bias-in-ai/post?src=test-workshop" },
   { name: "complete-not-yet", path: `${BIAS_MODULE}/complete`, auth: "learner", progress: true },
   { name: "complete-learner", path: `${BIAS_MODULE}/complete`, auth: "learner", progress: "complete" },
+  { name: "complete-learner-16plus", path: `${BIAS_MODULE}/complete`, auth: "learner", progress: "complete", ageBand: "16to17" },
   { name: "complete-parent", path: `${BIAS_MODULE}/complete`, auth: "parent", progress: "complete" },
   { name: "certificate-learner", path: "/certificates/{cert}", auth: "learner", progress: "complete" },
+  { name: "certificate-learner-16plus", path: "/certificates/{cert}", auth: "learner", progress: "complete", ageBand: "16to17" },
+  { name: "certificate-learner-old-band", path: "/certificates/{cert}", auth: "learner", progress: "complete", ageBand: "13to17" },
   { name: "certificate-child", path: "/certificates/{cert}", auth: "parent", progress: "complete" },
+  { name: "certificate-course", path: "/certificates/{courseCert}", auth: "learner", progress: "course", ageBand: "16to17" },
+  { name: "certificate-creator", path: "/certificates/{creatorCert}", auth: "learner", ageBand: "18plus" },
+  { name: "verify-course", path: "/verify/{courseCert}", auth: "learner", progress: "course", signedOut: true },
+  { name: "verify-creator", path: "/verify/{creatorCert}", auth: "learner", signedOut: true },
+  { name: "my-learning-course-done", path: "/my-learning", auth: "learner", progress: "course", ageBand: "16to17" },
   { name: "verify", path: "/verify/{cert}", auth: "learner", progress: "complete", signedOut: true },
   { name: "verify-not-found", path: "/verify/AAAAAAAAAAAAAAAAAAAAAA" },
   { name: "admin", path: "/admin", auth: "admin" },

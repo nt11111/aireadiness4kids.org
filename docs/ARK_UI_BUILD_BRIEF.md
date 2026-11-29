@@ -259,6 +259,9 @@ Build each one as its own component with an example in `/dev/components` (a hidd
 - If they did both checks and the score went up, show "You beat your starting score: 1/3 at the start, 3/3 now."
 - **Certificate:** issued from the account. Show the module or course, the date, the ARK wordmark, and the learner's display name.
   - **13+ learners:** the certificate gets an unguessable ID and a "Verify at aireadiness4kids.org/verify/…" line. This is useful on LinkedIn and college applications.
+  - **Course certificates:** finishing every module in a course (a track: AI Aware, AI Literate, or AI Fluent) unlocks one certificate for the whole course, offered on the last module's completion page and on My learning. Public and private on the same terms as module certificates. LinkedIn name: "AI Fluent course (ARK)".
+  - **Creator credentials:** "designed and wrote the course", always public. Only a founder issues one, with `scripts/issue-creator-credential.ts`; there is no route for it. LinkedIn name: "Course Creator: AI Fluent (ARK)".
+  - **Sharing (13+, on the completion page and `/certificates/[id]`):** a card with the **Credential ID** and **Credential URL** (`/verify/[id]`), each with a Copy button, and an "Add to LinkedIn" link that fills in LinkedIn's certification form (`src/lib/linkedin.ts`; organization: ARK's LinkedIn page, id `ARK_LINKEDIN_ORG_ID`). **16 and over** see "Add it to your LinkedIn" with LinkedIn as the main button. **13 to 15** see "Show this certificate off!" with LinkedIn as a plain link and the note "LinkedIn accounts are for ages 16 and up." The wording follows the age band, read on the server.
   - **Under-13 learner profiles:** printable only, with no public verify page. The certificate shows the nickname the parent chose.
 - Next module suggestion.
 
@@ -268,7 +271,7 @@ Build each one as its own component with an example in `/dev/components` (a hidd
 - For parent accounts, this page shows the active learner profile with a switcher.
 
 ### Sign-up flow `/signup`
-1. **Age screen (neutral).** "How old are you?" with a month/year picker. It gives no hint that some ages get a different path, and it doesn't let the user go back and change the answer in the same session. Store only the **age band** (`under13`, `13to17`, `18plus`), never the birth date.
+1. **Age screen (neutral).** "How old are you?" with a month/year picker. It gives no hint that some ages get a different path, and it doesn't let the user go back and change the answer in the same session. Store only the **age band** (`under13`, `13to15`, `16to17`, `18plus`), never the birth date. (Until December 2026, 13 to 17 was one band, `13to17`; those accounts are read as under 16.)
 2. **13+:** "Continue with Google" or "Sign up with email" (email + password, then email verification). Then choose a display name (first name or nickname) and optional grade band.
 3. **Under 13:** show "Ask a grown-up to set up your account." The flow switches to a **parent sign-up**. The parent signs up with Google or email and confirms they are the parent or guardian with a checkbox tied to a short plain-language notice. Then the parent adds one or more **learner profiles** (nickname + grade band only, no email, no photo). This works like streaming-service profiles.
 4. After sign-up, merge any `localStorage` step-1 progress into the account, then send the learner back to where they were (`next` param, validated to be an internal path).
@@ -280,6 +283,7 @@ Build each one as its own component with an example in `/dev/components` (a hidd
 
 ### Account `/account`
 - Edit display name, manage learner profiles (parents), and change password (email accounts).
+- **Update my age** (learner accounts): asks for the birth month and year again and sends only the new band. The band only ever moves up (13to15 → 16to17 → 18plus); the date is never stored.
 - **Download my data** (JSON) and **Delete my account**. Deletion removes the profile, learner profiles, progress, and certificates, and unlinks check results. Confirm by typing "DELETE".
 
 ### Admin `/admin` (role `admin` only, checked on the server)
@@ -329,7 +333,7 @@ The Admin SDK bypasses these rules, so **every server route must check ownership
 ```
 users/{uid}
   accountType: 'learner' | 'parent'
-  ageBand: '13to17' | '18plus'          # parents are always '18plus'
+  ageBand: '13to15' | '16to17' | '18plus'   # parents are always '18plus'; older accounts may say '13to17' (read as under 16)
   firstSrc, createdAt
 users/{uid}/learners/{learnerId}
   nickname, gradeBand, isSelf, createdAt
@@ -338,11 +342,11 @@ users/{uid}/learners/{learnerId}
 users/{uid}/learners/{learnerId}/progress/{moduleId}
   steps: { [stepId]: timestamp }, pre: {score, outOf, at}, post: {...}, completedAt
 certificates/{certId}            # certId = random, unguessable
-  uid, learnerId, scope: 'module'|'course', refId, displayName, issuedAt, public
+  uid, learnerId, scope: 'module'|'course'|'creator', refId, displayName, issuedAt, public   # refId: module id, or track id for course and creator
 checkResults/{autoId}
   uid?, learnerId?, anonSid?, src, moduleId, phase, answers, score, outOf, gradeBand, createdAt
 stats/global, stats/bySrc_{src}, stats/byModule_{moduleId}, stats/daily_{yyyy-mm-dd}
-  counters: accounts_{ageBand}, learners, moduleStarts, moduleCompletions, certificates,
+  counters: accounts_{ageBand} (accounts_13to17 kept for pre-split sign-ups), learners, moduleStarts, moduleCompletions, certificates,
             preScoreSum, preCount, postScoreSum, postCount
 ```
 - **Impact numbers use running totals.** Every server write that changes a metric also updates the matching `stats` docs with `FieldValue.increment` in the same batch. `/admin` reads only the `stats` docs, so it's instant and never loads individual learners. Deeper analysis can come later through Firebase's BigQuery export extension.
@@ -383,7 +387,7 @@ Reflections (`<Reflect>`) **stay in the browser only**, even when signed in. We 
 - Submissions go to `/api/checks` with an anonymous random `anon_sid` kept in the browser. If the person later signs up, earlier anonymous results are linked to their learner.
 
 ### 8.7 Analytics (`analytics.ts`)
-Cookie-free events sent to Umami (or a no-op if not configured): `lesson_start`, `step_complete`, `gate_shown`, `signup_complete {method, age_band}`, `module_complete`, `check_submit {phase, score_bucket}`, `certificate_issued`, `present_start`. Events never carry emails, names, IDs, or free text.
+Cookie-free events sent to Umami (or a no-op if not configured): `lesson_start`, `step_complete`, `gate_shown`, `signup_complete {method, age_band}`, `module_complete`, `check_submit {phase, score_bucket}`, `certificate_issued`, `certificate_share {method: linkedin | copy_code | copy_link}`, `present_start`. Events never carry emails, names, IDs, or free text.
 
 ### 8.8 Legal pages (drafts for human review)
 Write plain-language drafts of `/privacy` (with a section written for parents), `/terms`, and the parent confirmation notice. Mark each clearly **"DRAFT: needs legal review before launch."** Claude Code should not present these as final.

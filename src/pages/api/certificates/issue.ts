@@ -14,7 +14,7 @@ const Body = z.object({ learnerId: LearnerId, moduleId: ModuleId });
 export const POST = postRoute({ schema: Body }, async ({ locals }, body) => {
   const { uid } = requireUser(locals);
   const cert = await issueCertificate(uid, body.learnerId, body.moduleId);
-  return { ok: true, id: cert.id, public: cert.public, issued: cert.issued };
+  return { ok: true, id: cert.id, public: cert.public, issued: cert.issued, issuedAt: cert.issuedAt };
 });
 
 export const ALL = methodNotAllowed;

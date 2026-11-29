@@ -131,7 +131,7 @@ test.describe("admin impact page", () => {
     const admin = await account("learner", { role: "admin" });
     const today = new Date().toISOString().slice(0, 10);
     const json = await call(`/api/admin/stats?source=${src}`, { method: "GET", cookie: admin.cookie });
-    expect(json.json?.totals).toMatchObject({ accounts_13to17: 1, learners: 1, moduleStarts: 1, moduleCompletions: 1, certificates: 1, preCount: 1, postCount: 2 });
+    expect(json.json?.totals).toMatchObject({ accounts_13to15: 1, learners: 1, moduleStarts: 1, moduleCompletions: 1, certificates: 1, preCount: 1, postCount: 2 });
     expect(json.json?.preAvg).toBe(33);
     expect(json.json?.postAvg).toBe(100);
     expect(json.json?.modules).toEqual([expect.objectContaining({ moduleId: MOD, starts: 1, completions: 1, preAvg: 33, postAvg: 100, change: 67 })]);

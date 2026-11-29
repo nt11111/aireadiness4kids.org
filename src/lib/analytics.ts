@@ -12,10 +12,11 @@ export type AnalyticsEvent =
   | { name: "lesson_start"; props: { track: TrackId } }
   | { name: "step_complete"; props: { type: string } }
   | { name: "gate_shown"; props: Record<string, never> }
-  | { name: "signup_complete"; props: { method: "google" | "email"; age_band: "13to17" | "18plus" } }
+  | { name: "signup_complete"; props: { method: "google" | "email"; age_band: "13to15" | "16to17" | "18plus" } }
   | { name: "module_complete"; props: { track: TrackId } }
   | { name: "check_submit"; props: { phase: "pre" | "lesson" | "post"; score_bucket: ScoreBucket } }
   | { name: "certificate_issued"; props: { scope: "module" | "course" } }
+  | { name: "certificate_share"; props: { method: "linkedin" | "copy_code" | "copy_link" } }
   | { name: "present_start"; props: { track: TrackId } };
 
 type Umami = { track: (name: string, data?: Record<string, string | number | boolean>) => unknown };

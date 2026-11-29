@@ -65,7 +65,9 @@ export async function call(path: string, { method = "POST", cookie, body, origin
   return { status: res.status, headers: res.headers, text, json };
 }
 
-export const LEARNER_SIGNUP = (displayName = "Alex") => ({ accountType: "learner", ageBand: "13to17", displayName, gradeBand: "6-8" });
+/** Age bands a test account can have. "13to17" is the old, pre-split band: written straight to Firestore, since sign-up no longer takes it. */
+export type TestAgeBand = "13to15" | "16to17" | "18plus" | "13to17";
+export const LEARNER_SIGNUP = (displayName = "Alex", ageBand: Exclude<TestAgeBand, "13to17"> = "13to15") => ({ accountType: "learner", ageBand, displayName, gradeBand: "6-8" });
 export const PARENT_SIGNUP = (displayName = "Pat") => ({ accountType: "parent", displayName, parentConsent: true });
 
 /** The Set-Cookie line for the session, as "__session=...". */
@@ -83,9 +85,12 @@ export async function sessionFor(user: TestUser, signup?: unknown): Promise<stri
 export type Account = TestUser & { cookie: string };
 
 /** A signed-up, email-verified account with a live session. */
-export async function account(kind: "learner" | "parent" = "learner", opts: { role?: "admin" | "facilitator"; name?: string } = {}): Promise<Account> {
+export async function account(kind: "learner" | "parent" = "learner", opts: { role?: "admin" | "facilitator"; name?: string; ageBand?: TestAgeBand } = {}): Promise<Account> {
   const user = await createUser({ role: opts.role });
-  const cookie = await sessionFor(user, kind === "learner" ? LEARNER_SIGNUP(opts.name) : PARENT_SIGNUP(opts.name));
+  const legacy = opts.ageBand === "13to17";
+  const band: Exclude<TestAgeBand, "13to17"> = opts.ageBand && opts.ageBand !== "13to17" ? opts.ageBand : "13to15";
+  const cookie = await sessionFor(user, kind === "learner" ? LEARNER_SIGNUP(opts.name, band) : PARENT_SIGNUP(opts.name));
+  if (kind === "learner" && legacy) await adminDb.doc(`users/${user.uid}`).update({ ageBand: "13to17" });
   return { ...user, cookie };
 }
 

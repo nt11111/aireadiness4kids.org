@@ -79,6 +79,9 @@ export default defineConfig({
       PUBLIC_RECAPTCHA_SITE_KEY: envField.string({ context: "client", access: "public", optional: true }),
       // Umami Cloud website id (brief section 8.7). Unset: no analytics script and no events.
       PUBLIC_UMAMI_ID: envField.string({ context: "client", access: "public", optional: true }),
+      // Overrides ARK's LinkedIn company page id (numbers only) for "Add to LinkedIn". Unset: the real
+      // page's id, ARK_LINKEDIN_ORG_ID in src/lib/linkedin.ts.
+      PUBLIC_LINKEDIN_ORG_ID: envField.string({ context: "client", access: "public", optional: true }),
       // Test builds only: the local Auth emulator, e.g. http://127.0.0.1:9099.
       PUBLIC_FIREBASE_AUTH_EMULATOR_URL: envField.string({ context: "client", access: "public", optional: true }),
       FIREBASE_CLIENT_EMAIL: envField.string({ context: "server", access: "secret", optional: true }),
