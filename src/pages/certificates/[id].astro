@@ -41,13 +41,13 @@ const share = verifyUrl && profile ? {
           {cert.displayName} {view.action} <a href={view.href} class="font-bold text-brand underline underline-offset-4">{view.title}</a>. Issued {date}.
           {cert.public ? " Anyone can check it at its verify link." : " It's private: there's no public page for it."}
         </p>
+        {share && <div class="mt-6 max-w-3xl"><CertificateShare client:load audience={share.audience} cert={share.cert} /></div>}
         <div class="mt-6 flex flex-wrap gap-3">
           <PrintButton client:load label="Print certificate" />
           {verifyUrl && <a href={verifyUrl.pathname} class={buttonVariants({ variant: "outline" })}><ExternalLink aria-hidden="true" /> Public verify page</a>}
           <a href="/my-learning" class={buttonVariants({ variant: "ghost" })}>My learning</a>
         </div>
         <p class="mt-3 text-small text-ink-soft">Tip: in the print dialog, choose landscape and turn off headers and footers.</p>
-        {share && <div class="mt-8 max-w-3xl"><CertificateShare client:idle audience={share.audience} cert={share.cert} /></div>}
       </div>
       <Certificate class="mt-8 print:mt-0" name={cert.displayName} heading={view.heading} action={view.action} title={view.title} detail={view.detail} trackId={view.trackId} date={date} verifyUrl={verifyUrl} />
     </div>
