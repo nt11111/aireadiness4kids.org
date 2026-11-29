@@ -36,7 +36,7 @@ export const prerender = true;
 
 const courses = await getCourses();
 // Sample certificate for the share cards: a made-up id, so the links go nowhere real.
-const SAMPLE_CERT = { moduleTitle: "Bias in AI", courseTitle: "AI Literate", issuedAt: "2026-11-02T15:00:00.000Z", certId: "SampleCertId0000000000", verifyUrl: "https://aireadiness4kids.org/verify/SampleCertId0000000000", orgId: ARK_LINKEDIN_ORG_ID };
+const SAMPLE_CERT = { name: "Bias in AI (AI Literate, ARK)", issuedAt: "2026-11-02T15:00:00.000Z", certId: "SampleCertId0000000000", verifyUrl: "https://aireadiness4kids.org/verify/SampleCertId0000000000", orgId: ARK_LINKEDIN_ORG_ID };
 const TRACKS = courses.map(({ track, modules }) => ({ id: track.id, label: track.data.title, short: track.data.grades, grades: `Grades ${track.data.grades}`, focus: track.data.tagline, modules: modules.length }));
 // Sample reviewer names for layout only. Real names come from each module's frontmatter.
 const SAMPLE = [

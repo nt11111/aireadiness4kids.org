@@ -259,6 +259,8 @@ Build each one as its own component with an example in `/dev/components` (a hidd
 - If they did both checks and the score went up, show "You beat your starting score: 1/3 at the start, 3/3 now."
 - **Certificate:** issued from the account. Show the module or course, the date, the ARK wordmark, and the learner's display name.
   - **13+ learners:** the certificate gets an unguessable ID and a "Verify at aireadiness4kids.org/verify/…" line. This is useful on LinkedIn and college applications.
+  - **Course certificates:** finishing every module in a course (a track: AI Aware, AI Literate, or AI Fluent) unlocks one certificate for the whole course, offered on the last module's completion page and on My learning. Public and private on the same terms as module certificates. LinkedIn name: "AI Fluent course (ARK)".
+  - **Creator credentials:** "designed and wrote the course", always public. Only a founder issues one, with `scripts/issue-creator-credential.ts`; there is no route for it. LinkedIn name: "Course Creator: AI Fluent (ARK)".
   - **Sharing (13+, on the completion page and `/certificates/[id]`):** a card with the **Credential ID** and **Credential URL** (`/verify/[id]`), each with a Copy button, and an "Add to LinkedIn" link that fills in LinkedIn's certification form (`src/lib/linkedin.ts`; organization: ARK's LinkedIn page, id `ARK_LINKEDIN_ORG_ID`). **16 and over** see "Add it to your LinkedIn" with LinkedIn as the main button. **13 to 15** see "Show this certificate off!" with LinkedIn as a plain link and the note "LinkedIn accounts are for ages 16 and up." The wording follows the age band, read on the server.
   - **Under-13 learner profiles:** printable only, with no public verify page. The certificate shows the nickname the parent chose.
 - Next module suggestion.
@@ -340,7 +342,7 @@ users/{uid}/learners/{learnerId}
 users/{uid}/learners/{learnerId}/progress/{moduleId}
   steps: { [stepId]: timestamp }, pre: {score, outOf, at}, post: {...}, completedAt
 certificates/{certId}            # certId = random, unguessable
-  uid, learnerId, scope: 'module'|'course', refId, displayName, issuedAt, public
+  uid, learnerId, scope: 'module'|'course'|'creator', refId, displayName, issuedAt, public   # refId: module id, or track id for course and creator
 checkResults/{autoId}
   uid?, learnerId?, anonSid?, src, moduleId, phase, answers, score, outOf, gradeBand, createdAt
 stats/global, stats/bySrc_{src}, stats/byModule_{moduleId}, stats/daily_{yyyy-mm-dd}

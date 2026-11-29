@@ -1,12 +1,11 @@
 // The "Add to LinkedIn" link builder (src/lib/linkedin.ts) and the age bands that decide who sees it
 // (src/lib/account-rules.ts). Pure functions: no page, no emulator data.
 import { expect, test } from "@playwright/test";
-import { credentialName, LINKEDIN_ORG_NAME, linkedInAddUrl } from "../src/lib/linkedin";
+import { courseCredentialName, creatorCredentialName, LINKEDIN_ORG_NAME, linkedInAddUrl, moduleCredentialName } from "../src/lib/linkedin";
 import { ageBandFrom, canRaiseBand, is16Plus } from "../src/lib/account-rules";
 
 const base = {
-  moduleTitle: "Bias in AI",
-  courseTitle: "AI Literate",
+  name: moduleCredentialName("Bias in AI", "AI Literate"),
   issuedAt: "2026-11-30T23:30:00.000Z",
   certId: "AbCdEfGhIjKlMnOpQrSt_-",
   verifyUrl: "https://aireadiness4kids.org/verify/AbCdEfGhIjKlMnOpQrSt_-",
@@ -38,13 +37,19 @@ test.describe("LinkedIn link", () => {
   });
 
   test("encodes titles with & and apostrophes so they can't break the query", () => {
-    const url = linkedInAddUrl({ ...base, moduleTitle: "AI & Schoolwork: Where's the Line?", courseTitle: "Kids' AI & You" });
+    const url = linkedInAddUrl({ ...base, name: moduleCredentialName("AI & Schoolwork: Where's the Line?", "Kids' AI & You") });
     expect(url).not.toContain("& ");
     expect(url).toContain("name=AI+%26+Schoolwork%3A+Where%27s+the+Line%3F+%28Kids%27+AI+%26+You%2C+ARK%29");
     const params = new URL(url).searchParams;
-    expect(params.get("name")).toBe(credentialName("AI & Schoolwork: Where's the Line?", "Kids' AI & You"));
+    expect(params.get("name")).toBe("AI & Schoolwork: Where's the Line? (Kids' AI & You, ARK)");
     expect(params.get("certId")).toBe(base.certId);
     expect(params.get("certUrl")).toBe(base.verifyUrl);
+  });
+
+  test("names course certificates and creator credentials", () => {
+    expect(courseCredentialName("AI Fluent")).toBe("AI Fluent course (ARK)");
+    expect(creatorCredentialName("AI Fluent")).toBe("Course Creator: AI Fluent (ARK)");
+    expect(new URL(linkedInAddUrl({ ...base, name: creatorCredentialName("AI Fluent") })).searchParams.get("name")).toBe("Course Creator: AI Fluent (ARK)");
   });
 
   test("leaves out the issue date when it's missing", () => {

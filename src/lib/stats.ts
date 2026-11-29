@@ -29,6 +29,7 @@ export type Counter =
   | "moduleStarts"
   | "moduleCompletions"
   | "certificates"
+  | "courseCertificates"
   | "preScoreSum"
   | "preCount"
   | "postScoreSum"
